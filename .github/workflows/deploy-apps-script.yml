@@ -1,0 +1,45 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps-script.gs
+      - appsscript.json
+      - .github/workflows/deploy-apps-script.yml
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install -g @google/clasp@2.4.2
+
+      - name: Stage Apps Script source
+        run: |
+          mkdir -p dist
+          cp apps-script.gs dist/Code.gs
+          cp appsscript.json dist/appsscript.json
+
+      - name: Write clasp credentials
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          APPS_SCRIPT_ID: ${{ secrets.APPS_SCRIPT_ID }}
+        run: |
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          printf '{"scriptId":"%s","rootDir":"./dist"}' "$APPS_SCRIPT_ID" > .clasp.json
+
+      - name: Push to Apps Script
+        run: clasp push -f
+
+      - name: Deploy new version
+        env:
+          DEPLOYMENT_ID: ${{ secrets.APPS_SCRIPT_DEPLOYMENT_ID }}
+          SHA: ${{ github.sha }}
+        run: clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "auto: ${SHA:0:7}"
