@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Open in Gmail</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 20px; font: 17px/1.4 -apple-system, system-ui, sans-serif; }
+a { display: inline-block; padding: 14px 28px; border-radius: 14px; background: #024E6E; color: #fff; font-weight: 600; text-decoration: none; }
+p { margin: 0; padding: 0 24px; text-align: center; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<p id="note">This link has no email in it.</p>
+<a id="open" hidden>Open in Gmail</a>
+<script>
+// The email's number and the account stand after the # of the address, so they stay on the phone and never reach this website.
+// Only a number and an email address are accepted, and the page can open nothing but Gmail.
+function gmailLink(hash) {
+  var q = new URLSearchParams(hash.replace(/^#/, "")), t = q.get("t") || "", a = q.get("a") || "";
+  if (!/^\d{10,25}$/.test(t) || !/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(a)) return "";
+  return "googlegmail://conversation/?conversationID=thread-f:" + t + "&account=" + a.replace(/\+/g, "%2B");
+}
+var link = gmailLink(location.hash);
+if (link) {
+  var button = document.getElementById("open");
+  document.getElementById("note").textContent = "Opening Gmail. If nothing happens, tap the button.";
+  button.href = link;
+  button.hidden = false;
+  location.href = link;
+}
+</script>
+</body>
+</html>
