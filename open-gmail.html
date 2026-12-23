@@ -25,14 +25,18 @@ function gmailLink(hash) {
   if (!/^\d{10,25}$/.test(t) || !/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(a)) return "";
   return "googlegmail://conversation/?conversationID=thread-f:" + t + "&account=" + a.replace(/\+/g, "%2B");
 }
-var link = gmailLink(location.hash);
-if (link) {
+function open() {
+  var link = gmailLink(location.hash);
+  if (!link) return;
   var button = document.getElementById("open");
   document.getElementById("note").textContent = "Opening Gmail. If nothing happens, tap the button.";
   button.href = link;
   button.hidden = false;
   location.href = link;
 }
+// Safari can reuse a tab that shows this page already: then only the part after the # changes.
+window.addEventListener("hashchange", open);
+open();
 </script>
 </body>
 </html>
